@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator Metode Numerik ✿</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Decorative blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <div class="wrapper">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-deco">✿</div>
+      <h1 class="header-title">Kalkulator<br><em>Metode Numerik</em></h1>
+      <p class="header-sub">Newton-Raphson &amp; Secant · Pencari Akar Persamaan</p>
+      <div class="header-badges">
+        <span class="badge badge-pink badge-btn" onclick="openModal('newton')" title="Klik untuk info metode">🌸 Newton-Raphson</span>
+        <span class="badge badge-green badge-btn" onclick="openModal('secant')" title="Klik untuk info metode">🌿 Secant</span>
+      </div>
+    </header>
+
+    <!-- Main layout -->
+    <main class="main-grid">
+
+      <!-- Left: Input Panel -->
+      <section class="card input-card">
+        <div class="card-header">
+          <span class="card-icon">🧮</span>
+          <h2>Input Data</h2>
+        </div>
+
+        <!-- Method Tabs -->
+        <div class="tab-group">
+          <button class="tab active" id="tabNewton" onclick="switchMethod('newton')">
+            🌸 Newton-Raphson
+          </button>
+          <button class="tab" id="tabSecant" onclick="switchMethod('secant')">
+            🌿 Secant
+          </button>
+        </div>
+
+        <div class="form-body">
+          <div class="field">
+            <label for="fx">Fungsi <span class="math">f(x)</span></label>
+            <div class="input-wrap">
+              <span class="input-icon">∫</span>
+              <input type="text" id="fx" placeholder="cth: x*x*x - x - 2" autocomplete="off">
+            </div>
+            <p class="hint">Gunakan operator: + - * / ** dan Math.sin, Math.cos, Math.exp, Math.log</p>
+          </div>
+
+          <div class="field" id="dfxGroup">
+            <label for="dfx">Turunan <span class="math">f'(x)</span></label>
+            <div class="input-wrap">
+              <span class="input-icon">f'</span>
+              <input type="text" id="dfx" placeholder="cth: 3*x*x - 1" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="x0">Nilai Awal <span class="math">x₀</span></label>
+              <div class="input-wrap">
+                <span class="input-icon">x₀</span>
+                <input type="number" id="x0" step="any" placeholder="1.5">
+              </div>
+            </div>
+            <div class="field" id="x1Group" style="display:none;">
+              <label for="x1">Nilai Awal <span class="math">x₁</span></label>
+              <div class="input-wrap">
+                <span class="input-icon">x₁</span>
+                <input type="number" id="x1" step="any" placeholder="2">
+              </div>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="tolerance">Toleransi ε</label>
+              <div class="input-wrap">
+                <span class="input-icon">ε</span>
+                <input type="number" id="tolerance" value="0.0001" step="any">
+              </div>
+            </div>
+            <div class="field">
+              <label for="maxIter">Maks. Iterasi</label>
+              <div class="input-wrap">
+                <span class="input-icon">↺</span>
+                <input type="number" id="maxIter" value="50" step="1">
+              </div>
+            </div>
+          </div>
+
+          <div id="errorMsg" class="error-msg" style="display:none;"></div>
+
+          <div class="btn-row">
+            <button class="btn-calc" onclick="calculate()">
+              <span>✨ Hitung Sekarang</span>
+            </button>
+            <button class="btn-reset" onclick="resetForm()">
+              ↺ Reset
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Result Panel -->
+      <section class="card result-card" id="resultCard">
+        <div class="card-header">
+          <span class="card-icon">📊</span>
+          <h2>Hasil Perhitungan</h2>
+        </div>
+
+        <div id="resultEmpty" class="result-empty">
+          <div class="empty-art">🌸</div>
+          <p>Hasil akan muncul di sini<br>setelah kamu menekan <strong>Hitung</strong></p>
+        </div>
+
+        <div id="resultContent" style="display:none;">
+          <!-- Root result -->
+          <div class="result-root-box">
+            <p class="result-label">Akar Persamaan Ditemukan ✿</p>
+            <p class="result-value" id="rootValue">—</p>
+            <div class="result-meta">
+              <span id="iterCount" class="meta-tag">— iterasi</span>
+              <span id="methodTag" class="meta-tag tag-method">—</span>
+            </div>
+          </div>
+
+          <!-- Iteration Table -->
+          <div class="table-wrapper">
+            <p class="table-title">🌿 Tabel Iterasi</p>
+            <div class="table-scroll">
+              <table id="iterationTable">
+                <thead>
+                  <tr>
+                    <th>Iter</th>
+                    <th>xᵢ</th>
+                    <th>f(xᵢ)</th>
+                    <th id="thExtraLabel">f'(xᵢ)</th>
+                    <th>Error</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Modal Overlay -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+      <div class="modal-box" id="modalBox" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <div id="modalContent"></div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>✿ Kelompok 2 · Kelas TI A 24 · Universitas Perjuangan Tasikmalaya · 2026 ✿</p>
+    </footer>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
